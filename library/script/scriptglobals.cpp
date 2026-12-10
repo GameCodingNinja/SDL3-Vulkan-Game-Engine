@@ -101,6 +101,9 @@ namespace NScriptGlobals
                 resVec.push_back( size );
         }
 
+        // SDL allocates the mode list for the caller to free
+        SDL_free( mode );
+
         // The resolutions are in greatest to smallest. We need the order reversed
         std::reverse(resVec.begin(), resVec.end());
 
@@ -114,8 +117,10 @@ namespace NScriptGlobals
             ary->SetValue(i, &mode);
         }
 
-        // Set the return value
+        // Set the return value. The return takes its own reference, so
+        // release the one Create() made or the array leaks.
         pScriptGen->SetReturnObject( ary );
+        ary->Release();
     }
 
     /************************************************************************
